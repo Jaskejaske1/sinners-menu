@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SinnersMenu</string>
+    <string name="widget_small_name">Menu (Klein)</string>
+    <string name="widget_big_name">Menu (Groot)</string>
+</resources>

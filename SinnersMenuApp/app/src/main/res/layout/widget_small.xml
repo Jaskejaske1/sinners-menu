@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="8dp"
+    android:background="@drawable/widget_background">
+
+    <TextView
+        android:id="@+id/widget_lunch_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Lunch van de dag"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="#D32F2F" />
+
+    <TextView
+        android:id="@+id/widget_lunch_item"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/widget_suggestion_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Suggestie menu"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="#D32F2F"
+        android:layout_marginTop="4dp" />
+
+    <TextView
+        android:id="@+id/widget_suggestion_item"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+</LinearLayout>
