@@ -56,6 +56,8 @@ One-time setup shown on first launch (when no location is saved in SharedPrefere
 - Language selector
 - App version
 
+**Note:** The number of menu categories varies by campus. The screens iterate over all available categories dynamically — no hardcoded category list.
+
 ---
 
 ## Widgets
@@ -154,3 +156,23 @@ app/src/main/
 2. AlarmManager scheduled alarms at 06:00 and 14:00 → trigger widget update
 3. On update: read location from SharedPreferences → fetch from API → cache result
 4. Widget renders from cached SharedPreferences data
+
+**Note:** The number of menu categories varies by campus. The app handles any number of categories dynamically — both the Today and Week screens iterate over `MenuWeek.categories` and `MenuWeek.items` as maps.
+
+---
+
+### Dynamic Category Support
+
+The number of menu categories varies by campus:
+
+| Campus | Categories |
+|--------|------------|
+| Geel | 6 (Soep, Salade, Lunch van de dag, Suggestie menu, Snack, Broodje van vandaag) |
+| Turnhout | 5 (Soep, Suggestie menu, Veggie, Snack, Salade) |
+| Vorselaar | 5 (Soep, Broodje van de week, Salade, Lunch van de dag, Snack) |
+| Mechelen | 5 (Soep, Lunch van de dag, Suggestie menu, Pasta, Broodje van de week) |
+| De Nayer | 3 (Soep, Lunch van de dag, Suggestie menu) |
+| Antwerpen | 4 (Soep, Lunch van de dag, Suggestie menu, Salade) |
+| Lier | Empty (no menu available) |
+
+The app handles any number of categories dynamically. Both the Today and Week screens iterate over `MenuWeek.categories` and `MenuWeek.items` as maps, so no code changes are needed when adding/removing categories.
