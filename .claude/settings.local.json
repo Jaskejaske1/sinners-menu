@@ -4,7 +4,9 @@
       "Bash(uv run *)",
       "Bash(./gradlew assembleDebug)",
       "Bash(./gradlew installDebug)",
-      "Bash(./gradlew installDebug --quiet)"
+      "Bash(./gradlew installDebug --quiet)",
+      "Bash(./gradlew clean *)",
+      "Bash(./gradlew compileDebug)"
     ]
   }
 }

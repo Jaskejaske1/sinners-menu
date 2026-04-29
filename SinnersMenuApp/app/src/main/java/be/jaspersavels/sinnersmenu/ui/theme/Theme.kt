@@ -1,7 +1,6 @@
 package be.jaspersavels.sinnersmenu.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -13,10 +12,24 @@ import androidx.core.view.WindowCompat
 private val LightColorScheme = lightColorScheme(
     primary = SinnersOrange,
     onPrimary = SinnersOnPrimary,
+    primaryContainer = SinnersOrangeLight,
+    onPrimaryContainer = SinnersOnPrimary,
+    secondary = SinnersOrange,
+    onSecondary = SinnersOnPrimary,
+    secondaryContainer = SinnersOrangeLight,
+    onSecondaryContainer = SinnersOnPrimary,
+    tertiary = SinnersOrange,
+    onTertiary = SinnersOnPrimary,
+    tertiaryContainer = SinnersOrangeLight,
+    onTertiaryContainer = SinnersOnPrimary,
     background = SinnersBackground,
     onBackground = SinnersOnBackground,
     surface = SinnersSurface,
-    onSurface = SinnersOnSurface
+    onSurface = SinnersOnSurface,
+    surfaceVariant = SinnersBackground,
+    onSurfaceVariant = SinnersOnSurfaceVariant,
+    error = SinnersError,
+    onError = SinnersOnPrimary
 )
 
 @Composable

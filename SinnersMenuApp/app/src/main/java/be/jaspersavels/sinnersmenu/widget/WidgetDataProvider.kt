@@ -47,7 +47,7 @@ class WidgetDataProvider(
         val todayDate = LocalDate.now()
 
         val dayAbbrev = today.getDutchDayAbbreviation()
-        val header = "${cached.kitchenDescription} — $dayAbbrev ${todayDate.format(DateTimeFormatter.ofPattern("d/M"))}"
+        val header = "${cached.kitchenDescription} — $dayAbbrev ${todayDate.format(java.time.format.DateTimeFormatter.ofPattern("d/M"))}"
 
         val categories = cached.categories
         val items = cached.items

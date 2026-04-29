@@ -51,6 +51,7 @@ class WidgetUpdateWorker : BroadcastReceiver() {
 
     private fun triggerWidgetUpdate(context: Context) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
+
         val smallIds = appWidgetManager.getAppWidgetIds(
             android.content.ComponentName(context, SmallWidgetProvider::class.java)
         )

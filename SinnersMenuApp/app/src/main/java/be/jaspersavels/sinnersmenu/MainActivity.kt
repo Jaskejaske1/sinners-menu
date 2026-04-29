@@ -67,25 +67,49 @@ fun MainScreen(
     onNavigate: (String) -> Unit
 ) {
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface
+            ) {
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Today, contentDescription = "Today") },
                     label = { Text("Vandaag") },
                     selected = currentRoute == Screen.Today.route,
-                    onClick = { onNavigate(Screen.Today.route) }
+                    onClick = { onNavigate(Screen.Today.route) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.CalendarMonth, contentDescription = "Week") },
                     label = { Text("Week") },
                     selected = currentRoute == Screen.Week.route,
-                    onClick = { onNavigate(Screen.Week.route) }
+                    onClick = { onNavigate(Screen.Week.route) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
                     label = { Text("Instellingen") },
                     selected = currentRoute == Screen.Settings.route,
-                    onClick = { onNavigate(Screen.Settings.route) }
+                    onClick = { onNavigate(Screen.Settings.route) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 )
             }
         }
