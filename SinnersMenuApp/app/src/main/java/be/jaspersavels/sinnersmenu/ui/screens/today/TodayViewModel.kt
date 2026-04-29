@@ -66,7 +66,11 @@ class TodayViewModel(
                 } else {
                     menu.categories[categoryId]?.nameEN ?: ""
                 }
-                val desc = if (language == "nl") item.shortDescriptionNL else item.shortDescriptionEN
+                val desc = if (language == "nl") {
+                    item.shortDescriptionNL ?: ""
+                } else {
+                    item.shortDescriptionEN ?: item.shortDescriptionNL ?: ""
+                }
                 catName to desc
             } else null
         }

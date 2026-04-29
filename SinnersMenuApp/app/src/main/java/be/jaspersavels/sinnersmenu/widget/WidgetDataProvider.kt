@@ -66,7 +66,7 @@ class WidgetDataProvider(
     }
 
     private fun getDescription(item: MenuItem, language: String): String {
-        return if (language == "nl") item.shortDescriptionNL else item.shortDescriptionEN
+        return if (language == "nl") item.shortDescriptionNL ?: "" else item.shortDescriptionEN ?: item.shortDescriptionNL ?: ""
     }
 
     private fun getDayMenuMap(

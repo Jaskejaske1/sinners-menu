@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,10 +18,10 @@ import be.jaspersavels.sinnersmenu.data.cache.MenuCache
 import be.jaspersavels.sinnersmenu.data.prefs.PreferencesManager
 import be.jaspersavels.sinnersmenu.data.repository.MenuRepositoryImpl
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun TodayScreen(preferencesManager: PreferencesManager) {
-    val repository = remember {
+    val repository = remember(preferencesManager.location, preferencesManager.language) {
         MenuRepositoryImpl(
             RetrofitClient.createService(),
             MenuCache(preferencesManager),
@@ -25,15 +29,20 @@ fun TodayScreen(preferencesManager: PreferencesManager) {
         )
     }
 
-    val viewModel: TodayViewModel = remember {
-        TodayViewModel(
-            repository,
-            preferencesManager.location,
-            preferencesManager.language
-        )
+    val viewModel: TodayViewModel = remember(preferencesManager.location, preferencesManager.language) {
+        TodayViewModel(repository, preferencesManager.location, preferencesManager.language)
+    }
+
+    LaunchedEffect(preferencesManager.location, preferencesManager.language) {
+        viewModel.loadMenu(forceRefresh = true)
     }
 
     val uiState by viewModel.uiState.collectAsState()
+
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = uiState.isLoading,
+        onRefresh = { viewModel.loadMenu(forceRefresh = true) }
+    )
 
     Scaffold(
         topBar = {
@@ -46,17 +55,20 @@ fun TodayScreen(preferencesManager: PreferencesManager) {
             )
         }
     ) { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .pullRefresh(pullRefreshState)
+        ) {
             when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
                 uiState.error != null -> {
+                    val errorText = uiState.error!!.let { e ->
+                        if (e.contains("|")) {
+                            val parts = e.split("|")
+                            if (preferencesManager.language == "nl") parts[0] else parts[1]
+                        } else e
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -64,7 +76,7 @@ fun TodayScreen(preferencesManager: PreferencesManager) {
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "Error: ${uiState.error}",
+                            text = errorText,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(16.dp))
@@ -73,7 +85,7 @@ fun TodayScreen(preferencesManager: PreferencesManager) {
                         }
                     }
                 }
-                else -> {
+                uiState.menuWeek != null -> {
                     val items = viewModel.getTodayItems()
                     LazyColumn(modifier = Modifier.padding(16.dp)) {
                         items(items) { (category, description) ->
@@ -82,7 +94,14 @@ fun TodayScreen(preferencesManager: PreferencesManager) {
                         }
                     }
                 }
+                // else: show empty/loading state handled by PullRefreshIndicator
             }
+
+            PullRefreshIndicator(
+                refreshing = uiState.isLoading,
+                state = pullRefreshState,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
     }
 }

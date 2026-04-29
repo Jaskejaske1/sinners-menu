@@ -71,8 +71,34 @@ class WeekViewModel(
             else -> null
         }
         return item?.let {
-            if (language == "nl") it.shortDescriptionNL else it.shortDescriptionEN
+            if (language == "nl") it.shortDescriptionNL ?: "" else it.shortDescriptionEN ?: it.shortDescriptionNL ?: ""
         } ?: "—"
+    }
+
+    fun getDayItems(menuWeek: MenuWeek, day: DayOfWeek): List<DayItemEntry> {
+        return menuWeek.items.mapNotNull { (categoryId, dayMenu) ->
+            val item = when (day) {
+                DayOfWeek.MONDAY -> dayMenu.monday
+                DayOfWeek.TUESDAY -> dayMenu.tuesday
+                DayOfWeek.WEDNESDAY -> dayMenu.wednesday
+                DayOfWeek.THURSDAY -> dayMenu.thursday
+                DayOfWeek.FRIDAY -> dayMenu.friday
+                else -> null
+            }
+            if (item != null) {
+                val catName = if (language == "nl") {
+                    menuWeek.categories[categoryId]?.nameNL ?: ""
+                } else {
+                    menuWeek.categories[categoryId]?.nameEN ?: ""
+                }
+                val desc = if (language == "nl") {
+                    item.shortDescriptionNL ?: ""
+                } else {
+                    item.shortDescriptionEN ?: item.shortDescriptionNL ?: ""
+                }
+                DayItemEntry(catName, desc)
+            } else null
+        }
     }
 }
 

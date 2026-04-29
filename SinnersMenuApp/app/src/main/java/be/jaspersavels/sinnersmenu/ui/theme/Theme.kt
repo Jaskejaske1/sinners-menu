@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val LightColorScheme = lightColorScheme(
-    primary = SinnersRed,
+    primary = SinnersOrange,
     onPrimary = SinnersOnPrimary,
     background = SinnersBackground,
     onBackground = SinnersOnBackground,

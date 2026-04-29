@@ -13,7 +13,7 @@
         android:text="Lunch van de dag"
         android:textSize="12sp"
         android:textStyle="bold"
-        android:textColor="#D32F2F" />
+        android:textColor="#FA6432" />
 
     <TextView
         android:id="@+id/widget_lunch_item"

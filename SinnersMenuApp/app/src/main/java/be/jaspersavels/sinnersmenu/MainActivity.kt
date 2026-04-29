@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Onboarding.route -> {
                         OnboardingScreen(
                             preferencesManager = preferencesManager,
-                            onComplete = { currentScreen = Screen.Main.route }
+                            onComplete = { currentScreen = Screen.Today.route }
                         )
                     }
                     else -> MainScreen(
@@ -99,6 +99,8 @@ fun MainScreen(
                 Screen.Today.route -> TodayScreen(preferencesManager)
                 Screen.Week.route -> WeekScreen(preferencesManager)
                 Screen.Settings.route -> SettingsScreen(preferencesManager)
+                Screen.Main.route -> TodayScreen(preferencesManager)  // fallback
+                else -> TodayScreen(preferencesManager)  // safety fallback
             }
         }
     }

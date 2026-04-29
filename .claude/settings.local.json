@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(uv run *)",
-      "Bash(./gradlew assembleDebug)"
+      "Bash(./gradlew assembleDebug)",
+      "Bash(./gradlew installDebug)",
+      "Bash(./gradlew installDebug --quiet)"
     ]
   }
 }

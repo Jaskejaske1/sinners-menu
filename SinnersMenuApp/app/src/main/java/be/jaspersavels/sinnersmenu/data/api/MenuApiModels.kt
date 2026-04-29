@@ -20,8 +20,8 @@ data class CategoryDayItems(
 )
 
 data class MealItemDto(
-    @SerializedName("ShortDescriptionNL") val shortDescriptionNL: String,
-    @SerializedName("ShortDescriptionEN") val shortDescriptionEN: String,
+    @SerializedName("ShortDescriptionNL") val shortDescriptionNL: String?,
+    @SerializedName("ShortDescriptionEN") val shortDescriptionEN: String?,
     @SerializedName("Category") val category: CategoryDto,
     @SerializedName("choiceGroups") val choiceGroups: List<String> = emptyList()
 )

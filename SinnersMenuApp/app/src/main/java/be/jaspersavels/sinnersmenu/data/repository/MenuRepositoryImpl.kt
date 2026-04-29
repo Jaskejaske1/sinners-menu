@@ -41,7 +41,10 @@ class MenuRepositoryImpl(
                 val listType = object : TypeToken<List<be.jaspersavels.sinnersmenu.data.api.MenuApiResponse>>() {}.type
                 val apiResponses: List<be.jaspersavels.sinnersmenu.data.api.MenuApiResponse> = Gson().fromJson(jsonText, listType)
                 if (apiResponses.isEmpty()) {
-                    return@withContext Result.failure(IllegalStateException("Empty API response"))
+                    val locationName = location.replace("%20", " ")
+                    val nlMsg = "Geen menu beschikbaar voor $locationName."
+                    val enMsg = "No menu available for $locationName."
+                    return@withContext Result.failure(IllegalStateException("$nlMsg|$enMsg"))
                 }
 
                 cache.cacheMenu(apiResponses)

@@ -1,28 +1,38 @@
 package be.jaspersavels.sinnersmenu.ui.screens.week
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.*
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import be.jaspersavels.sinnersmenu.data.api.RetrofitClient
 import be.jaspersavels.sinnersmenu.data.cache.MenuCache
 import be.jaspersavels.sinnersmenu.data.prefs.PreferencesManager
 import be.jaspersavels.sinnersmenu.data.repository.MenuRepositoryImpl
 import java.time.DayOfWeek
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun WeekScreen(preferencesManager: PreferencesManager) {
-    val repository = remember {
+    val repository = remember(preferencesManager.location, preferencesManager.language) {
         MenuRepositoryImpl(
             RetrofitClient.createService(),
             MenuCache(preferencesManager),
@@ -30,15 +40,20 @@ fun WeekScreen(preferencesManager: PreferencesManager) {
         )
     }
 
-    val viewModel: WeekViewModel = remember {
-        WeekViewModel(
-            repository,
-            preferencesManager.location,
-            preferencesManager.language
-        )
+    val viewModel: WeekViewModel = remember(preferencesManager.location, preferencesManager.language) {
+        WeekViewModel(repository, preferencesManager.location, preferencesManager.language)
+    }
+
+    LaunchedEffect(preferencesManager.location, preferencesManager.language) {
+        viewModel.loadMenu(forceRefresh = true)
     }
 
     val uiState by viewModel.uiState.collectAsState()
+
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = uiState.isLoading,
+        onRefresh = { viewModel.loadMenu(forceRefresh = true) }
+    )
 
     Scaffold(
         topBar = {
@@ -51,17 +66,20 @@ fun WeekScreen(preferencesManager: PreferencesManager) {
             )
         }
     ) { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .pullRefresh(pullRefreshState)
+        ) {
             when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
                 uiState.error != null -> {
+                    val errorText = uiState.error!!.let { e ->
+                        if (e.contains("|")) {
+                            val parts = e.split("|")
+                            if (preferencesManager.language == "nl") parts[0] else parts[1]
+                        } else e
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -69,7 +87,7 @@ fun WeekScreen(preferencesManager: PreferencesManager) {
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "Error: ${uiState.error}",
+                            text = errorText,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(16.dp))
@@ -80,77 +98,115 @@ fun WeekScreen(preferencesManager: PreferencesManager) {
                 }
                 uiState.menuWeek != null -> {
                     val menuWeek = uiState.menuWeek!!
-                    LazyColumn(modifier = Modifier.padding(16.dp)) {
-                        menuWeek.categories.forEach { (categoryId, category) ->
-                            val dayMenu = menuWeek.items[categoryId]
-                            val catName = if (uiState.language == "nl") category.nameNL else category.nameEN
-                            val isExpanded = categoryId in uiState.expandedCategories
+                    val days = listOf(
+                        DayOfWeek.MONDAY to "Maandag",
+                        DayOfWeek.TUESDAY to "Dinsdag",
+                        DayOfWeek.WEDNESDAY to "Woensdag",
+                        DayOfWeek.THURSDAY to "Donderdag",
+                        DayOfWeek.FRIDAY to "Vrijdag"
+                    )
 
-                            item {
-                                Card(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp)
-                                        .clickable { viewModel.toggleCategory(categoryId) },
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = catName,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                        Icon(
-                                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                            contentDescription = if (isExpanded) "Collapse" else "Expand"
-                                        )
-                                    }
-                                }
+                    val daysWithItems = days.filter { (day, _) ->
+                        viewModel.getDayItems(menuWeek, day).isNotEmpty()
+                    }
 
-                                AnimatedVisibility(visible = isExpanded && dayMenu != null) {
-                                    Column(
-                                        modifier = Modifier
-                                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                                    ) {
-                                        WeekDayRow("Maandag", viewModel.getDayDescription(dayMenu, DayOfWeek.MONDAY))
-                                        WeekDayRow("Dinsdag", viewModel.getDayDescription(dayMenu, DayOfWeek.TUESDAY))
-                                        WeekDayRow("Woensdag", viewModel.getDayDescription(dayMenu, DayOfWeek.WEDNESDAY))
-                                        WeekDayRow("Donderdag", viewModel.getDayDescription(dayMenu, DayOfWeek.THURSDAY))
-                                        WeekDayRow("Vrijdag", viewModel.getDayDescription(dayMenu, DayOfWeek.FRIDAY))
-                                    }
-                                }
-                            }
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp),
+                        contentPadding = PaddingValues(vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(daysWithItems) { (day, dayName) ->
+                            val dayItems = viewModel.getDayItems(menuWeek, day)
+                            DayCard(
+                                dayName = dayName,
+                                items = dayItems,
+                                isExpanded = true,
+                                onToggle = {}
+                            )
                         }
                     }
                 }
             }
+
+            PullRefreshIndicator(
+                refreshing = uiState.isLoading,
+                state = pullRefreshState,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
     }
 }
 
+data class DayItemEntry(
+    val categoryName: String,
+    val description: String
+)
+
 @Composable
-fun WeekDayRow(dayName: String, description: String) {
-    Row(
+private fun DayCard(
+    dayName: String,
+    items: List<DayItemEntry>,
+    isExpanded: Boolean,
+    onToggle: () -> Unit
+) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
     ) {
-        Text(
-            text = dayName,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggle)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = dayName,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (onToggle !== {}) {
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = if (isExpanded) "Collapse" else "Expand",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+        ) {
+            items.forEach { entry ->
+                Column(modifier = Modifier.padding(vertical = 6.dp)) {
+                    Text(
+                        text = entry.categoryName,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = entry.description,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                if (entry !== items.last()) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                    )
+                }
+            }
+        }
     }
 }

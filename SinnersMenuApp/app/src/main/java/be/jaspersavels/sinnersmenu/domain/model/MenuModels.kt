@@ -7,8 +7,8 @@ data class Category(
 )
 
 data class MenuItem(
-    val shortDescriptionNL: String,
-    val shortDescriptionEN: String,
+    val shortDescriptionNL: String?,
+    val shortDescriptionEN: String?,
     val category: Category,
     val choiceGroups: List<String> = emptyList()
 )
