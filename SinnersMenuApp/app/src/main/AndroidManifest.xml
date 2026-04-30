@@ -51,6 +51,17 @@
                 android:resource="@xml/widget_big_info" />
         </receiver>
 
+        <!-- Big Widget Views Service -->
+        <service
+            android:name=".widget.BigWidgetViewsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- Widget Config Activity -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true" />
+
         <!-- Widget Update Worker -->
         <receiver
             android:name=".widget.WidgetUpdateWorker"
