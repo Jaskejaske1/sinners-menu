@@ -15,12 +15,15 @@
         android:textStyle="bold"
         android:textColor="#FA6432" />
 
-    <View
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="8dp"
-        android:background="#EEEEEE" />
+        android:background="#EEEEEE"
+        android:layout_weight="0"
+        android:clickable="false"
+        android:focusable="false" />
 
     <TextView
         android:id="@+id/widget_soup_label"
