@@ -76,6 +76,32 @@ class WidgetUpdateWorker : BroadcastReceiver() {
     }
 
     companion object {
+        fun requestWidgetRefresh(context: Context) {
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+
+            val smallIds = appWidgetManager.getAppWidgetIds(
+                android.content.ComponentName(context, SmallWidgetProvider::class.java)
+            )
+            val bigIds = appWidgetManager.getAppWidgetIds(
+                android.content.ComponentName(context, BigWidgetProvider::class.java)
+            )
+
+            if (smallIds.isNotEmpty()) {
+                val intent = Intent(context, SmallWidgetProvider::class.java).apply {
+                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, smallIds)
+                }
+                context.sendBroadcast(intent)
+            }
+            if (bigIds.isNotEmpty()) {
+                val intent = Intent(context, BigWidgetProvider::class.java).apply {
+                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, bigIds)
+                }
+                context.sendBroadcast(intent)
+            }
+        }
+
         fun scheduleAlarm(context: Context) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 

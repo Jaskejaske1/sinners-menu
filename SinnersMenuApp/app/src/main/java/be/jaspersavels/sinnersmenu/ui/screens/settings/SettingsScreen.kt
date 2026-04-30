@@ -7,12 +7,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import be.jaspersavels.sinnersmenu.data.prefs.PreferencesManager
+import be.jaspersavels.sinnersmenu.widget.WidgetUpdateWorker
+import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     preferencesManager: PreferencesManager
 ) {
+    val context = LocalContext.current
     var selectedLocation by remember { mutableStateOf(preferencesManager.location) }
     var selectedLanguage by remember { mutableStateOf(preferencesManager.language) }
     var locationExpanded by remember { mutableStateOf(false) }
@@ -66,6 +69,7 @@ fun SettingsScreen(
                         onClick = {
                             selectedLocation = value
                             preferencesManager.location = value
+                            WidgetUpdateWorker.requestWidgetRefresh(context)
                             locationExpanded = false
                         }
                     )
@@ -99,6 +103,7 @@ fun SettingsScreen(
                         onClick = {
                             selectedLanguage = value
                             preferencesManager.language = value
+                            WidgetUpdateWorker.requestWidgetRefresh(context)
                             languageExpanded = false
                         }
                     )
