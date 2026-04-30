@@ -36,9 +36,6 @@ class BigWidgetProvider : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_big)
             views.setTextViewText(R.id.widget_header, data.header)
-            views.setTextViewText(R.id.widget_soup_item, data.soupItem)
-            views.setTextViewText(R.id.widget_lunch_item, data.lunchItem)
-            views.setTextViewText(R.id.widget_suggestion_item, data.suggestionItem)
 
             val intent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(

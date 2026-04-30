@@ -47,22 +47,25 @@ class WidgetDataProvider(
         val todayDate = LocalDate.now()
 
         val dayAbbrev = today.getDutchDayAbbreviation()
-        val header = "${cached.kitchenDescription} — $dayAbbrev ${todayDate.format(java.time.format.DateTimeFormatter.ofPattern("d/M"))}"
+        val header = "${cached.kitchenDescription} — $dayAbbrev ${todayDate.format(DateTimeFormatter.ofPattern("d/M"))}"
 
         val categories = cached.categories
         val items = cached.items
         val dayMenu = getDayMenuMap(items, today)
 
-        val soupCatId = categories.entries.find { it.value.nameNL == "Soep" }?.key
-        val lunchCatId = categories.entries.find { it.value.nameNL == "Lunch van de dag" }?.key
-        val suggestionCatId = categories.entries.find { it.value.nameEN == "Suggestion menu" }?.key
+        // Collect ALL categories for today, skip empty ones
+        val categoryItems = categories.mapNotNull { (catId, category) ->
+            val item = dayMenu[catId]
+            if (item != null) {
+                val label = if (language == "nl") category.nameNL else category.nameEN
+                val itemText = getDescription(item, language)
+                if (itemText.isNotBlank()) {
+                    CategoryWidgetItem(label = label, itemText = itemText)
+                } else null
+            } else null
+        }
 
-        return BigWidgetData(
-            header = header,
-            soupItem = soupCatId?.let { dayMenu[it]?.let { item -> getDescription(item, language) } } ?: "",
-            lunchItem = lunchCatId?.let { dayMenu[it]?.let { item -> getDescription(item, language) } } ?: "",
-            suggestionItem = suggestionCatId?.let { dayMenu[it]?.let { item -> getDescription(item, language) } } ?: ""
-        )
+        return BigWidgetData(header = header, categories = categoryItems)
     }
 
     private fun getDescription(item: MenuItem, language: String): String {
@@ -145,9 +148,7 @@ data class SmallWidgetData(
 
 data class BigWidgetData(
     val header: String = "",
-    val soupItem: String = "",
-    val lunchItem: String = "",
-    val suggestionItem: String = ""
+    val categories: List<CategoryWidgetItem> = emptyList()
 )
 
 data class CategoryWidgetItem(
