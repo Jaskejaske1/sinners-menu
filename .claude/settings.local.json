@@ -7,7 +7,8 @@
       "Bash(./gradlew installDebug --quiet)",
       "Bash(./gradlew clean *)",
       "Bash(./gradlew compileDebug)",
-      "Bash(./gradlew :app:assembleDebug)"
+      "Bash(./gradlew :app:assembleDebug)",
+      "Bash(./gradlew :app:compileDebugKotlin)"
     ]
   }
 }
