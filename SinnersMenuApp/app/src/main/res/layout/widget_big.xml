@@ -25,58 +25,22 @@
         android:clickable="false"
         android:focusable="false" />
 
-    <TextView
-        android:id="@+id/widget_soup_label"
+    <StackView
+        android:id="@+id/widget_stack_view"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Soep"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:textColor="#757575" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:loopViews="true" />
 
     <TextView
-        android:id="@+id/widget_soup_item"
+        android:id="@+id/widget_empty"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text=""
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Geen menu beschikbaar"
         android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/widget_lunch_label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Lunch van de dag"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:textColor="#757575" />
-
-    <TextView
-        android:id="@+id/widget_lunch_item"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text=""
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/widget_suggestion_label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Suggestie menu"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:textColor="#757575" />
-
-    <TextView
-        android:id="@+id/widget_suggestion_item"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text=""
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
+        android:textColor="#757575"
+        android:visibility="gone" />
 
 </LinearLayout>
