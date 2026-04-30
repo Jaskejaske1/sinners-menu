@@ -149,3 +149,8 @@ data class BigWidgetData(
     val lunchItem: String = "",
     val suggestionItem: String = ""
 )
+
+data class CategoryWidgetItem(
+    val label: String,
+    val itemText: String
+)
